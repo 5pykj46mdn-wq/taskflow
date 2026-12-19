@@ -9,3 +9,8 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+taskflow:
+  jwt:
+    secret: ${JWT_SECRET:cle-secrete-de-developpement-a-changer-en-production-123456}
+    expiration-minutes: 60
