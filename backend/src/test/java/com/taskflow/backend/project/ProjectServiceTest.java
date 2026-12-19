@@ -1,5 +1,7 @@
 package com.taskflow.backend.project;
 
+import com.taskflow.backend.user.User;
+import com.taskflow.backend.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,36 +22,41 @@ class ProjectServiceTest {
     @Mock
     ProjectRepository repository;
 
+    @Mock
+    UserRepository userRepository;
+
     @InjectMocks
     ProjectService service;
 
     @Test
-    void create_range_le_projet_et_le_renvoie() {
+    void create_range_le_projet_avec_son_proprietaire() {
+        User balkis = new User("balkis@test.com", "hash");
+        when(userRepository.getReferenceById(1L)).thenReturn(balkis);
         when(repository.save(any(Project.class))).thenAnswer(appel -> appel.getArgument(0));
 
-        ProjectResponse response = service.create(new ProjectRequest("Site web", "Refonte"));
+        ProjectResponse response = service.create(new ProjectRequest("Site web", "Refonte"), 1L);
 
         assertEquals("Site web", response.name());
         verify(repository).save(any(Project.class));
     }
 
     @Test
-    void findById_repond_404_si_le_projet_n_existe_pas() {
-        when(repository.findById(99L)).thenReturn(Optional.empty());
+    void findById_repond_404_si_le_projet_n_est_pas_a_moi() {
+        when(repository.findByIdAndOwnerId(99L, 1L)).thenReturn(Optional.empty());
 
         ResponseStatusException erreur =
-                assertThrows(ResponseStatusException.class, () -> service.findById(99L));
+                assertThrows(ResponseStatusException.class, () -> service.findById(99L, 1L));
 
         assertEquals(404, erreur.getStatusCode().value());
     }
 
     @Test
-    void findAll_renvoie_tous_les_projets() {
-        when(repository.findAll()).thenReturn(List.of(
-                new Project("Projet A", null),
-                new Project("Projet B", null)));
+    void findAll_renvoie_seulement_mes_projets() {
+        when(repository.findByOwnerId(1L)).thenReturn(List.of(
+                new Project("Projet A", null, null),
+                new Project("Projet B", null, null)));
 
-        List<ProjectResponse> projets = service.findAll();
+        List<ProjectResponse> projets = service.findAll(1L);
 
         assertEquals(2, projets.size());
     }
