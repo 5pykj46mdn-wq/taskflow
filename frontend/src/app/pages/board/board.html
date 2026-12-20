@@ -1,0 +1,34 @@
+<div class="page">
+  <a routerLink="/projects" class="back">← Mes projets</a>
+  <h1>{{ project()?.name }}</h1>
+
+  <form class="new" (ngSubmit)="addTask()">
+    <input name="title" [(ngModel)]="newTitle" placeholder="Nouvelle tâche" />
+    <button type="submit">Ajouter</button>
+  </form>
+
+  <div class="board" cdkDropListGroup>
+    @for (column of columns; track column.status) {
+      <div class="column">
+        <h2>
+          {{ column.label }}
+          <span class="count">{{ tasksOf(column.status).length }}</span>
+        </h2>
+
+        <div class="list"
+             cdkDropList
+             [cdkDropListData]="column.status"
+             (cdkDropListDropped)="drop($event)">
+          @for (task of tasksOf(column.status); track task.id) {
+            <div class="task" cdkDrag [cdkDragData]="task">
+              <span>{{ task.title }}</span>
+              <button class="delete" (click)="remove(task)" title="Supprimer">✕</button>
+            </div>
+          } @empty {
+            <p class="empty">Glisse une tâche ici</p>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

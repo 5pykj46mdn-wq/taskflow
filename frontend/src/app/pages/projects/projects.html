@@ -11,12 +11,12 @@
 
   @for (project of projects(); track project.id) {
     <div class="card">
-      <div>
+      <a class="open" [routerLink]="['/projects', project.id]">
         <strong>{{ project.name }}</strong>
         @if (project.description) {
           <p>{{ project.description }}</p>
         }
-      </div>
+      </a>
       <button class="danger" (click)="remove(project)">Supprimer</button>
     </div>
   } @empty {

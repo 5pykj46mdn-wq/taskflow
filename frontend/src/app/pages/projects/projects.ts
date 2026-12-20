@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 
 interface Project {
@@ -13,7 +13,7 @@ interface Project {
 
 @Component({
   selector: 'app-projects',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './projects.html',
   styleUrl: './projects.scss'
 })
