@@ -1,0 +1,25 @@
+<div class="page">
+  <header>
+    <h1>Mes projets</h1>
+    <button class="link" (click)="logout()">Se déconnecter</button>
+  </header>
+
+  <form class="new" (ngSubmit)="create()">
+    <input name="name" [(ngModel)]="newName" placeholder="Nom du nouveau projet" />
+    <button type="submit">Ajouter</button>
+  </form>
+
+  @for (project of projects(); track project.id) {
+    <div class="card">
+      <div>
+        <strong>{{ project.name }}</strong>
+        @if (project.description) {
+          <p>{{ project.description }}</p>
+        }
+      </div>
+      <button class="danger" (click)="remove(project)">Supprimer</button>
+    </div>
+  } @empty {
+    <p class="empty">Aucun projet pour l'instant. Crée le premier !</p>
+  }
+</div>
