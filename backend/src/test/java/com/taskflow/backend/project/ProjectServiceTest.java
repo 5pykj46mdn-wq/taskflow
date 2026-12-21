@@ -1,5 +1,7 @@
 package com.taskflow.backend.project;
 
+import com.taskflow.backend.user.Job;
+import com.taskflow.backend.user.MainUse;
 import com.taskflow.backend.user.User;
 import com.taskflow.backend.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -17,7 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class ProjectServiceTest {
+class  ProjectServiceTest {
 
     @Mock
     ProjectRepository repository;
@@ -30,7 +32,7 @@ class ProjectServiceTest {
 
     @Test
     void create_range_le_projet_avec_son_proprietaire() {
-        User balkis = new User("balkis@test.com", "hash");
+        User balkis = new User("Balkis", "Barhoumi", "balkis@test.com", "hash", Job.STUDENT, MainUse.STUDIES);
         when(userRepository.getReferenceById(1L)).thenReturn(balkis);
         when(repository.save(any(Project.class))).thenAnswer(appel -> appel.getArgument(0));
 
