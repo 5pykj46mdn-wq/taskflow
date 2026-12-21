@@ -21,11 +21,20 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
+        if (!request.password().equals(request.confirmPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Les deux mots de passe ne sont pas identiques");
+        }
         String email = request.email().toLowerCase().trim();
         if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet e-mail est déjà utilisé");
         }
-        User user = userRepository.save(new User(email, passwordEncoder.encode(request.password())));
+        User user = userRepository.save(new User(
+                request.firstName().trim(),
+                request.lastName().trim(),
+                email,
+                passwordEncoder.encode(request.password()),
+                request.job(),
+                request.mainUse()));
         return new AuthResponse(jwtService.generate(user));
     }
 
