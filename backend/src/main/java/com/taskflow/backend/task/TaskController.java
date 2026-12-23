@@ -32,6 +32,13 @@ public class TaskController {
         return service.create(projectId, request, CurrentUser.id(jwt));
     }
 
+    @PutMapping("/api/tasks/{id}")
+    public TaskResponse update(@PathVariable Long id,
+                               @Valid @RequestBody TaskUpdateRequest request,
+                               @AuthenticationPrincipal Jwt jwt) {
+        return service.update(id, request, CurrentUser.id(jwt));
+    }
+
     @PatchMapping("/api/tasks/{id}/status")
     public TaskResponse changeStatus(@PathVariable Long id,
                                      @Valid @RequestBody StatusRequest request,

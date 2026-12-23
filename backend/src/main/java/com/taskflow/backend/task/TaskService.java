@@ -21,7 +21,7 @@ public class TaskService {
 
     public List<TaskResponse> findByProject(Long projectId, Long userId) {
         projectService.findOwnedProject(projectId, userId);
-        return taskRepository.findByProjectIdOrderByCreatedAtAsc(projectId).stream()
+        return taskRepository.findByProjectIdOrderByIdAsc(projectId).stream()
                 .map(TaskResponse::from)
                 .toList();
     }
@@ -30,6 +30,13 @@ public class TaskService {
         Project project = projectService.findOwnedProject(projectId, userId);
         Task saved = taskRepository.save(new Task(request.title(), request.description(), project));
         return TaskResponse.from(saved);
+    }
+
+    public TaskResponse update(Long taskId, TaskUpdateRequest request, Long userId) {
+        Task task = findOwnedTask(taskId, userId);
+        task.update(request.title().trim(), request.description(),
+                request.priority(), request.dueDate());
+        return TaskResponse.from(taskRepository.save(task));
     }
 
     public TaskResponse changeStatus(Long taskId, TaskStatus status, Long userId) {
