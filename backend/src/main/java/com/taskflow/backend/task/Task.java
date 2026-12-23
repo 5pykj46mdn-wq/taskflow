@@ -50,6 +50,13 @@ public class Task {
         this.status = newStatus;
         this.updatedAt = Instant.now();
     }
+    public void update(String title, String description, int priority, LocalDate dueDate) {
+        this.title = title;
+        this.description = description;
+        this.priority = priority;
+        this.dueDate = dueDate;
+        this.updatedAt = Instant.now();
+    }
 
     public Long getId() { return id; }
     public String getTitle() { return title; }

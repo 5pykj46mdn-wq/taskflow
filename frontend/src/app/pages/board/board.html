@@ -21,8 +21,20 @@
              (cdkDropListDropped)="drop($event)">
           @for (task of tasksOf(column.status); track task.id) {
             <div class="task" cdkDrag [cdkDragData]="task">
-              <span>{{ task.title }}</span>
-              <button class="delete" (click)="remove(task)" title="Supprimer">✕</button>
+              <button type="button" class="open" (click)="open(task)" title="Modifier">
+                <span>{{ task.title }}</span>
+                <span class="tags">
+                  <span class="tag" [class.high]="task.priority === 3" [class.low]="task.priority === 1">
+                    {{ priorityLabel(task.priority) }}
+                  </span>
+                  @if (task.dueDate) {
+                    <span class="tag" [class.late]="isLate(task)">
+                      {{ isLate(task) ? 'En retard : ' : '' }}{{ task.dueDate | date: 'dd/MM/yyyy' }}
+                    </span>
+                  }
+                </span>
+              </button>
+              <button type="button" class="delete" (click)="remove(task)" title="Supprimer">✕</button>
             </div>
           } @empty {
             <p class="empty">Glisse une tâche ici</p>
@@ -32,3 +44,45 @@
     }
   </div>
 </div>
+
+@if (editing()) {
+  <div class="overlay" (keydown.escape)="close()">
+    <form class="dialog" (ngSubmit)="save()">
+      <h2>Modifier la tâche</h2>
+
+      <label>
+        Titre
+        <input name="taskTitle" [(ngModel)]="draft.title" maxlength="150" />
+      </label>
+
+      <label>
+        Description
+        <textarea name="taskDescription" [(ngModel)]="draft.description" rows="4" maxlength="2000"></textarea>
+      </label>
+
+      <div class="row">
+        <label>
+          Priorité
+          <select name="taskPriority" [(ngModel)]="draft.priority">
+            @for (priority of priorities; track priority.value) {
+              <option [ngValue]="priority.value">{{ priority.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Date limite
+          <input type="date" name="taskDueDate" [(ngModel)]="draft.dueDate" />
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="cancel" (click)="close()">Annuler</button>
+        <button type="submit" class="save" [disabled]="saving()">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+}

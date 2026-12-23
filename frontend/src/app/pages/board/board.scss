@@ -22,14 +22,85 @@ h1 { color: #111827; margin: 12px 0 20px; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 8px;
   cursor: grab;
+  font-family: sans-serif;
 }
+
+.open {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { background: #e0e7ff; color: #3730a3; border-radius: 999px; padding: 2px 8px; font-size: 12px; }
+.tag.high { background: #ffedd5; color: #9a3412; }
+.tag.low { background: #f3f4f6; color: #4b5563; }
+.tag.late { background: #fee2e2; color: #b91c1c; }
 
 .delete { background: none; border: none; color: #9ca3af; cursor: pointer; }
 .delete:hover { color: #dc2626; }
 
 .empty { color: #9ca3af; font-size: 13px; text-align: center; margin: 24px 0; }
+
+/* La fenêtre pour modifier une tâche */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: sans-serif;
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  max-height: 100%;
+  overflow: auto;
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dialog h2 { margin: 0; font-size: 20px; color: #111827; }
+.dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #374151; }
+.dialog input, .dialog select, .dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+.dialog textarea { resize: vertical; }
+
+.row { display: flex; gap: 12px; }
+.row label { flex: 1; min-width: 0; }
+
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+.actions button { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; }
+.cancel { background: #f3f4f6; color: #374151; }
+.save { background: #2563eb; color: white; }
+.save:disabled { opacity: 0.6; }
+
+.error { color: #dc2626; background: #fef2f2; padding: 8px; border-radius: 8px; margin: 0; font-size: 14px; }
 
 .cdk-drag-preview { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); border-radius: 8px; }
 .cdk-drag-placeholder { opacity: 0.3; }

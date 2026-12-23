@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -24,7 +25,7 @@ interface Project {
 
 @Component({
   selector: 'app-board',
-  imports: [FormsModule, RouterLink, CdkDropListGroup, CdkDropList, CdkDrag],
+  imports: [FormsModule, RouterLink, DatePipe, CdkDropListGroup, CdkDropList, CdkDrag],
   templateUrl: './board.html',
   styleUrl: './board.scss'
 })
@@ -36,10 +37,22 @@ export class Board {
   tasks = signal<Task[]>([]);
   newTitle = '';
 
+  // La fenêtre : null = fermée, une tâche = ouverte sur cette tâche
+  editing = signal<Task | null>(null);
+  saving = signal(false);
+  error = signal('');
+  draft = { title: '', description: '', priority: 2, dueDate: '' };
+
   columns: { status: Status; label: string }[] = [
     { status: 'TODO', label: 'À faire' },
     { status: 'IN_PROGRESS', label: 'En cours' },
     { status: 'DONE', label: 'Terminé' }
+  ];
+
+  priorities = [
+    { value: 1, label: 'Basse' },
+    { value: 2, label: 'Moyenne' },
+    { value: 3, label: 'Haute' }
   ];
 
   constructor() {
@@ -53,14 +66,69 @@ export class Board {
     return this.tasks().filter(task => task.status === status);
   }
 
+  priorityLabel(priority: number): string {
+    return this.priorities.find(p => p.value === priority)?.label ?? '';
+  }
+
+  isLate(task: Task): boolean {
+    // Donne la date du jour comme le backend : 2026-12-23
+    const today = new Date().toLocaleDateString('sv-SE');
+    return !!task.dueDate && task.dueDate < today && task.status !== 'DONE';
+  }
+
   addTask(): void {
-      const title = this.newTitle.trim();
-          if (!title) return;
+    const title = this.newTitle.trim();
+    if (!title) return;
     this.http.post<Task>(`/api/projects/${this.projectId}/tasks`, { title })
       .subscribe(created => {
         this.tasks.update(list => [...list, created]);
         this.newTitle = '';
       });
+  }
+
+  open(task: Task): void {
+    // On travaille sur une copie : si on annule, la vraie tâche ne bouge pas
+    this.draft = {
+      title: task.title,
+      description: task.description ?? '',
+      priority: task.priority,
+      dueDate: task.dueDate ?? ''
+    };
+    this.error.set('');
+    this.editing.set(task);
+  }
+
+  close(): void {
+    this.editing.set(null);
+  }
+
+  save(): void {
+    const task = this.editing();
+    if (!task) return;
+    const title = this.draft.title.trim();
+    if (!title) {
+      this.error.set('Le titre est obligatoire');
+      return;
+    }
+
+    this.saving.set(true);
+    this.error.set('');
+    this.http.put<Task>(`/api/tasks/${task.id}`, {
+      title,
+      description: this.draft.description.trim() || null,
+      priority: this.draft.priority,
+      dueDate: this.draft.dueDate || null
+    }).subscribe({
+      next: updated => {
+        this.tasks.update(list => list.map(t => (t.id === updated.id ? updated : t)));
+        this.saving.set(false);
+        this.close();
+      },
+      error: err => {
+        this.saving.set(false);
+        this.error.set(err.error?.message ?? 'Une erreur est survenue');
+      }
+    });
   }
 
   drop(event: CdkDragDrop<Status>): void {
