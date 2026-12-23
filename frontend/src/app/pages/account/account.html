@@ -1,0 +1,57 @@
+<div class="page">
+  <a routerLink="/projects" class="back">← Mes projets</a>
+  <h1>Mon compte</h1>
+
+  @if (profile(); as p) {
+    <div class="info">
+      <p><span>E-mail</span> {{ p.email }}</p>
+      <p><span>Membre depuis</span> {{ p.createdAt | date: 'dd/MM/yyyy' }}</p>
+    </div>
+
+    <form class="card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="row">
+        <label>
+          Prénom
+          <input type="text" formControlName="firstName" />
+        </label>
+        <label>
+          Nom
+          <input type="text" formControlName="lastName" />
+        </label>
+      </div>
+      @if ((form.controls.firstName.touched && form.controls.firstName.invalid)
+        || (form.controls.lastName.touched && form.controls.lastName.invalid)) {
+        <small class="field-error">Prénom et nom sont obligatoires</small>
+      }
+
+      <label>
+        Tu fais quoi dans la vie ?
+        <select formControlName="job">
+          @for (option of jobOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Tu utilises TaskFlow pour…
+        <select formControlName="mainUse">
+          @for (option of mainUseOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      @if (saved()) {
+        <p class="success">Profil enregistré ✓</p>
+      }
+
+      <button type="submit" [disabled]="loading()">Enregistrer</button>
+    </form>
+  } @else {
+    <p class="empty">Chargement…</p>
+  }
+</div>
