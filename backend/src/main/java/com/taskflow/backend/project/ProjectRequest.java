@@ -8,5 +8,8 @@ public record ProjectRequest(
         @Size(max = 100, message = "Le nom fait 100 caractères maximum")
         String name,
 
-        String description
+        String description,
+
+        // Facultatif : sans modèle, le projet est vide
+        ProjectTemplate template
 ) { }
