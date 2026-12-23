@@ -1,7 +1,10 @@
 <div class="page">
   <header>
     <h1>Mes projets</h1>
-    <button class="link" (click)="logout()">Se déconnecter</button>
+    <nav>
+      <a class="link" routerLink="/account">Mon compte</a>
+      <button class="link" (click)="logout()">Se déconnecter</button>
+    </nav>
   </header>
 
   <form class="new" (ngSubmit)="create()">

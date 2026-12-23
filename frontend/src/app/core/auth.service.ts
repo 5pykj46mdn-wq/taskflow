@@ -6,6 +6,16 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface RegisterData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  job: string;
+  mainUse: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -13,9 +23,9 @@ export class AuthService {
 
   readonly isLoggedIn = signal(!!localStorage.getItem(this.tokenKey));
 
-  register(email: string, password: string): Observable<AuthResponse> {
+  register(data: RegisterData): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>('/api/auth/register', { email, password })
+      .post<AuthResponse>('/api/auth/register', data)
       .pipe(tap(response => this.saveToken(response.token)));
   }
 

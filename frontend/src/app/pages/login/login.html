@@ -3,20 +3,77 @@
     <h1>TaskFlow</h1>
     <p class="subtitle">{{ mode() === 'login' ? 'Connexion' : 'Créer un compte' }}</p>
 
+    @if (mode() === 'register') {
+      <div class="row" formGroupName="profile">
+        <label>
+          Prénom
+          <input type="text" formControlName="firstName" autocomplete="given-name" />
+          @if (profile.controls.firstName.touched && profile.controls.firstName.invalid) {
+            <small class="field-error">Entre ton prénom</small>
+          }
+        </label>
+        <label>
+          Nom
+          <input type="text" formControlName="lastName" autocomplete="family-name" />
+          @if (profile.controls.lastName.touched && profile.controls.lastName.invalid) {
+            <small class="field-error">Entre ton nom</small>
+          }
+        </label>
+      </div>
+    }
+
     <label>
       E-mail
-      <input type="email" formControlName="email" placeholder="vous@exemple.com" />
+      <input type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="field-error">Entre un e-mail valide</small>
+      }
     </label>
-    @if (form.controls.email.touched && form.controls.email.invalid) {
-      <small class="field-error">Entre un e-mail valide</small>
-    }
 
     <label>
       Mot de passe
       <input type="password" formControlName="password" placeholder="8 caractères minimum" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="field-error">8 caractères minimum</small>
+      }
     </label>
-    @if (form.controls.password.touched && form.controls.password.invalid) {
-      <small class="field-error">8 caractères minimum</small>
+
+    @if (mode() === 'register') {
+      <div class="group" formGroupName="profile">
+        <label>
+          Confirme le mot de passe
+          <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+          @if (profile.controls.confirmPassword.touched && profile.controls.confirmPassword.invalid) {
+            <small class="field-error">Retape ton mot de passe</small>
+          }
+        </label>
+
+        <label>
+          Que fais-tu dans la vie ?
+          <select formControlName="job">
+            <option value="" disabled>Choisis…</option>
+            @for (job of jobs; track job.value) {
+              <option [value]="job.value">{{ job.label }}</option>
+            }
+          </select>
+          @if (profile.controls.job.touched && profile.controls.job.invalid) {
+            <small class="field-error">Choisis une réponse</small>
+          }
+        </label>
+
+        <label>
+          TaskFlow, c'est pour…
+          <select formControlName="mainUse">
+            <option value="" disabled>Choisis…</option>
+            @for (use of mainUses; track use.value) {
+              <option [value]="use.value">{{ use.label }}</option>
+            }
+          </select>
+          @if (profile.controls.mainUse.touched && profile.controls.mainUse.invalid) {
+            <small class="field-error">Choisis une réponse</small>
+          }
+        </label>
+      </div>
     }
 
     @if (error()) {
@@ -31,4 +88,4 @@
       {{ mode() === 'login' ? "Pas encore de compte ? S'inscrire" : 'Déjà un compte ? Se connecter' }}
     </button>
   </form>
-</div><p>login works!</p>
+</div>
