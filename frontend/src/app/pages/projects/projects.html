@@ -9,6 +9,11 @@
 
   <form class="new" (ngSubmit)="create()">
     <input name="name" [(ngModel)]="newName" placeholder="Nom du nouveau projet" />
+    <select name="template" [(ngModel)]="newTemplate" aria-label="Modèle">
+      @for (template of templates(); track template.id) {
+        <option [value]="template.id">{{ template.label }}</option>
+      }
+    </select>
     <button type="submit">Ajouter</button>
   </form>
 

@@ -11,6 +11,12 @@ interface Project {
   createdAt: string;
 }
 
+interface Template {
+  id: string;
+  label: string;
+  tasks: string[];
+}
+
 @Component({
   selector: 'app-projects',
   imports: [FormsModule, RouterLink],
@@ -23,10 +29,14 @@ export class Projects {
   private router = inject(Router);
 
   projects = signal<Project[]>([]);
+  templates = signal<Template[]>([]);
   newName = '';
+  newTemplate = 'EMPTY';
 
   constructor() {
     this.load();
+    this.http.get<Template[]>('/api/templates')
+      .subscribe(list => this.templates.set(list));
   }
 
   load(): void {
@@ -37,10 +47,11 @@ export class Projects {
   create(): void {
     const name = this.newName.trim();
     if (!name) return;
-    this.http.post<Project>('/api/projects', { name })
+    this.http.post<Project>('/api/projects', { name, template: this.newTemplate })
       .subscribe(created => {
         this.projects.update(list => [...list, created]);
         this.newName = '';
+        this.newTemplate = 'EMPTY';
       });
   }
 
