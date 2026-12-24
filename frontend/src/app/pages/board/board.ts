@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { concatMap, finalize, from } from 'rxjs';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 
 type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
@@ -16,6 +17,11 @@ interface Task {
   dueDate: string | null;
   projectId: number;
   createdAt: string;
+}
+
+interface Suggestion {
+  title: string;
+  selected: boolean;
 }
 
 interface Project {
@@ -42,6 +48,13 @@ export class Board {
   saving = signal(false);
   error = signal('');
   draft = { title: '', description: '', priority: 2, dueDate: '' };
+
+  // L'IA : l'objectif écrit, puis les idées reçues
+  goal = '';
+  suggestions = signal<Suggestion[]>([]);
+  thinking = signal(false);
+  adding = signal(false);
+  aiError = signal('');
 
   columns: { status: Status; label: string }[] = [
     { status: 'TODO', label: 'À faire' },
@@ -84,6 +97,56 @@ export class Board {
         this.tasks.update(list => [...list, created]);
         this.newTitle = '';
       });
+  }
+
+  askAi(): void {
+    const goal = this.goal.trim();
+    if (!goal || this.thinking()) return;
+
+    this.thinking.set(true);
+    this.aiError.set('');
+    this.suggestions.set([]);
+    this.http.post<string[]>('/api/ai/suggestions', { goal })
+      .pipe(finalize(() => this.thinking.set(false)))
+      .subscribe({
+        next: titles => this.suggestions.set(titles.map(title => ({ title, selected: true }))),
+        error: err => this.aiError.set(err.error?.message ?? "L'IA n'a pas pu répondre")
+      });
+  }
+
+  toggle(suggestion: Suggestion): void {
+    this.suggestions.update(list =>
+      list.map(s => (s === suggestion ? { ...s, selected: !s.selected } : s)));
+  }
+
+  selectedCount(): number {
+    return this.suggestions().filter(s => s.selected).length;
+  }
+
+  addSelected(): void {
+    const chosen = this.suggestions().filter(s => s.selected);
+    if (chosen.length === 0 || this.adding()) return;
+
+    this.adding.set(true);
+    this.aiError.set('');
+    // Une par une, pour garder l'ordre proposé par l'IA
+    from(chosen).pipe(
+      concatMap(s => this.http.post<Task>(`/api/projects/${this.projectId}/tasks`, { title: s.title })),
+      finalize(() => this.adding.set(false))
+    ).subscribe({
+      next: created => {
+        this.tasks.update(list => [...list, created]);
+        // Déjà ajoutée : on l'enlève des idées
+        this.suggestions.update(list => list.filter(s => s.title !== created.title));
+      },
+      error: err => this.aiError.set(err.error?.message ?? 'Une erreur est survenue'),
+      complete: () => this.closeAi()
+    });
+  }
+
+  closeAi(): void {
+    this.suggestions.set([]);
+    this.goal = '';
   }
 
   open(task: Task): void {
