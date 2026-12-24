@@ -24,6 +24,14 @@
         @if (project.description) {
           <p>{{ project.description }}</p>
         }
+        @if (project.totalTasks > 0) {
+          <p>{{ project.doneTasks }} sur {{ project.totalTasks }} terminée(s) · {{ percent(project) }} %</p>
+          <div class="bar">
+            <div class="fill" [style.width.%]="percent(project)"></div>
+          </div>
+        } @else {
+          <p>Aucune tâche</p>
+        }
       </a>
       <button class="danger" (click)="remove(project)">Supprimer</button>
     </div>

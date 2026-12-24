@@ -9,6 +9,8 @@ interface Project {
   name: string;
   description: string | null;
   createdAt: string;
+  totalTasks: number;
+  doneTasks: number;
 }
 
 interface Template {
@@ -42,6 +44,11 @@ export class Projects {
   load(): void {
     this.http.get<Project[]>('/api/projects')
       .subscribe(list => this.projects.set(list));
+  }
+
+  percent(project: Project): number {
+    if (project.totalTasks === 0) return 0;
+    return Math.round((project.doneTasks / project.totalTasks) * 100);
   }
 
   create(): void {
