@@ -7,6 +7,37 @@
     <button type="submit">Ajouter</button>
   </form>
 
+  <section class="ai">
+    <form class="new" (ngSubmit)="askAi()">
+      <input name="goal" [(ngModel)]="goal" maxlength="300"
+             placeholder="Ton objectif, par exemple : préparer un exposé" aria-label="Ton objectif" />
+      <button type="submit" [disabled]="thinking()">
+        {{ thinking() ? "L'IA réfléchit…" : "Demander à l'IA" }}
+      </button>
+    </form>
+
+    @if (aiError()) {
+      <p class="error">{{ aiError() }}</p>
+    }
+
+    @if (suggestions().length > 0) {
+      <p class="hint">Garde les idées qui te plaisent :</p>
+      @for (suggestion of suggestions(); track $index) {
+        <label class="idea">
+          <input type="checkbox" [checked]="suggestion.selected" (change)="toggle(suggestion)" />
+          {{ suggestion.title }}
+        </label>
+      }
+      <div class="actions">
+        <button type="button" class="cancel" (click)="closeAi()">Fermer</button>
+        <button type="button" class="save" (click)="addSelected()"
+                [disabled]="adding() || selectedCount() === 0">
+          Ajouter {{ selectedCount() }} tâche(s)
+        </button>
+      </div>
+    }
+  </section>
+
   <div class="board" cdkDropListGroup>
     @for (column of columns; track column.status) {
       <div class="column">
