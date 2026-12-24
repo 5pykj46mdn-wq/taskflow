@@ -1,1 +1,69 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+@use '@fontsource/roboto/400.css' as roboto-normal;
+@use '@fontsource/roboto/500.css' as roboto-medium;
+@use '@fontsource/roboto/700.css' as roboto-bold;
+@use 'material-icons/iconfont/round.css' as icons;
+
+// ============================================================
+//  LA CHARTE GRAPHIQUE DE TASKFLOW
+//  Pour changer les couleurs, modifie seulement ces lignes.
+// ============================================================
+:root {
+  --fond: #0a1426;          // le fond de la page
+  --carte: #111f38;         // les cartes et les colonnes
+  --carte-haute: #182a49;   // ce qui est posé sur une carte
+  --bordure: #2a4067;       // les traits
+  --texte: #eef4ff;         // le texte principal
+  --texte-doux: #a3b4d1;    // le texte secondaire
+  --accent: #4cc2ff;        // la couleur de la marque
+  --sur-accent: #04263a;    // le texte posé sur l'accent
+  --succes: #5ee0a0;        // terminé, enregistré
+  --attention: #ffc266;     // priorité haute
+  --danger: #ff8f8f;        // erreur, retard
+}
+
+// On donne nos couleurs aux composants Angular Material
+html {
+  color-scheme: dark;
+  @include mat.theme((
+    color: mat.$azure-palette,
+    typography: Roboto,
+    density: -1
+  ));
+  @include mat.theme-overrides((
+    primary: var(--accent),
+    on-primary: var(--sur-accent),
+    background: var(--fond),
+    on-background: var(--texte),
+    surface: var(--carte),
+    surface-container: var(--carte-haute),
+    surface-container-high: var(--carte-haute),
+    surface-variant: var(--bordure),
+    on-surface: var(--texte),
+    on-surface-variant: var(--texte-doux),
+    secondary-container: var(--bordure),
+    on-secondary-container: var(--texte),
+    outline: var(--bordure),
+    outline-variant: var(--bordure),
+    error: var(--danger)
+  ));
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: Roboto, sans-serif;
+}
+
+.mat-icon.material-icons {
+  font-family: 'Material Icons Round';
+  font-size: 24px;
+  line-height: 1;
+}
+
+// Les messages, utilisés sur plusieurs pages
+.message { margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid; font-size: 14px; }
+.message.erreur { color: var(--danger); }
+.message.succes { color: var(--succes); }

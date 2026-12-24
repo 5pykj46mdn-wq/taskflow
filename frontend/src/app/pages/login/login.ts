@@ -1,11 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth.service';
+import { JOB_OPTIONS, MAIN_USE_OPTIONS } from '../../core/profile';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
@@ -18,22 +24,9 @@ export class Login {
   error = signal('');
   loading = signal(false);
 
-  // value = le mot envoyé au backend, label = le texte affiché à l'écran
-  jobs = [
-    { value: 'STUDENT', label: 'Étudiant(e)' },
-    { value: 'DEVELOPER', label: 'Développeur / Développeuse' },
-    { value: 'DESIGNER', label: 'Designer' },
-    { value: 'PROJECT_MANAGER', label: 'Chef(fe) de projet' },
-    { value: 'TEACHER', label: 'Enseignant(e)' },
-    { value: 'MARKETING', label: 'Marketing' },
-    { value: 'OTHER', label: 'Autre' }
-  ];
-
-  mainUses = [
-    { value: 'STUDIES', label: 'Mes études' },
-    { value: 'WORK', label: 'Mon travail' },
-    { value: 'PERSONAL', label: 'Ma vie personnelle' }
-  ];
+  // Les mêmes listes que sur la page « Mon compte »
+  jobs = JOB_OPTIONS;
+  mainUses = MAIN_USE_OPTIONS;
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],

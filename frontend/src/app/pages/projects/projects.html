@@ -1,41 +1,58 @@
-<div class="page">
-  <header>
-    <h1>Mes projets</h1>
-    <nav>
-      <a class="link" routerLink="/account">Mon compte</a>
-      <button class="link" (click)="logout()">Se déconnecter</button>
-    </nav>
-  </header>
+<main class="page">
+  <h1>Que veux-tu organiser ?</h1>
 
-  <form class="new" (ngSubmit)="create()">
-    <input name="name" [(ngModel)]="newName" placeholder="Nom du nouveau projet" />
-    <select name="template" [(ngModel)]="newTemplate" aria-label="Modèle">
-      @for (template of templates(); track template.id) {
-        <option [value]="template.id">{{ template.label }}</option>
-      }
-    </select>
-    <button type="submit">Ajouter</button>
+  <form class="ask" (ngSubmit)="create('EMPTY', true)">
+    <input name="name" [(ngModel)]="newName" maxlength="100" autocomplete="off"
+           placeholder="Préparer un exposé, un voyage, un examen…" aria-label="Que veux-tu organiser ?" />
+    <button matButton="filled" type="submit" [disabled]="creating()">
+      <mat-icon>auto_awesome</mat-icon>
+      Créer avec l'IA
+    </button>
   </form>
 
-  @for (project of projects(); track project.id) {
-    <div class="card">
-      <a class="open" [routerLink]="['/projects', project.id]">
-        <strong>{{ project.name }}</strong>
-        @if (project.description) {
-          <p>{{ project.description }}</p>
-        }
-        @if (project.totalTasks > 0) {
-          <p>{{ project.doneTasks }} sur {{ project.totalTasks }} terminée(s) · {{ percent(project) }} %</p>
-          <div class="bar">
-            <div class="fill" [style.width.%]="percent(project)"></div>
-          </div>
-        } @else {
-          <p>Aucune tâche</p>
-        }
-      </a>
-      <button class="danger" (click)="remove(project)">Supprimer</button>
-    </div>
-  } @empty {
-    <p class="empty">Aucun projet pour l'instant. Crée le premier !</p>
+  <div class="templates">
+    <span>Ou sans l'IA :</span>
+    <button matButton="outlined" type="button" [disabled]="creating()" (click)="create('EMPTY')">Projet vide</button>
+    @for (template of readyTemplates(); track template.id) {
+      <button matButton="outlined" type="button" [disabled]="creating()" (click)="create(template.id)">
+        {{ template.label }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="message erreur" role="alert">{{ error() }}</p>
   }
-</div>
+
+  @if (projects().length > 0) {
+    <h2 class="title">Mes projets</h2>
+  }
+
+  <div class="grid">
+    @for (project of projects(); track project.id) {
+      <article class="card" [class.finished]="percent(project) === 100">
+        <a class="open" [routerLink]="['/projects', project.id]">
+          <mat-icon>{{ percent(project) === 100 ? 'check_circle' : 'folder' }}</mat-icon>
+          <h3>{{ project.name }}</h3>
+          @if (project.totalTasks > 0) {
+            <p>
+              <span>{{ project.doneTasks }} sur {{ project.totalTasks }} terminées</span>
+              <strong>{{ percent(project) }} %</strong>
+            </p>
+          } @else {
+            <p>Aucune tâche</p>
+          }
+          <mat-progress-bar mode="determinate" [value]="percent(project)" aria-label="Avancement" />
+        </a>
+        <button matIconButton class="delete" type="button" (click)="remove(project)"
+                [attr.aria-label]="'Supprimer ' + project.name">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </article>
+    }
+  </div>
+
+  @if (loaded() && projects().length === 0) {
+    <p class="empty">Tes projets apparaîtront ici. Écris une idée pour créer le premier.</p>
+  }
+</main>
