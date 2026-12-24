@@ -1,57 +1,57 @@
-<div class="page">
-  <a routerLink="/projects" class="back">← Mes projets</a>
+<main class="page">
+  <a routerLink="/projects" class="back"><mat-icon>arrow_back</mat-icon> Mes projets</a>
   <h1>Mon compte</h1>
 
   @if (profile(); as p) {
-    <div class="info">
-      <p><span>E-mail</span> {{ p.email }}</p>
-      <p><span>Membre depuis</span> {{ p.createdAt | date: 'dd/MM/yyyy' }}</p>
-    </div>
+    <dl class="info">
+      <dt>E-mail</dt>
+      <dd>{{ p.email }}</dd>
+      <dt>Membre depuis</dt>
+      <dd>{{ p.createdAt | date: 'dd/MM/yyyy' }}</dd>
+    </dl>
 
     <form class="card" [formGroup]="form" (ngSubmit)="save()">
       <div class="row">
-        <label>
-          Prénom
-          <input type="text" formControlName="firstName" />
-        </label>
-        <label>
-          Nom
-          <input type="text" formControlName="lastName" />
-        </label>
+        <mat-form-field appearance="outline">
+          <mat-label>Prénom</mat-label>
+          <input matInput formControlName="firstName" />
+          <mat-error>Entre ton prénom</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nom</mat-label>
+          <input matInput formControlName="lastName" />
+          <mat-error>Entre ton nom</mat-error>
+        </mat-form-field>
       </div>
-      @if ((form.controls.firstName.touched && form.controls.firstName.invalid)
-        || (form.controls.lastName.touched && form.controls.lastName.invalid)) {
-        <small class="field-error">Prénom et nom sont obligatoires</small>
-      }
 
-      <label>
-        Tu fais quoi dans la vie ?
-        <select formControlName="job">
+      <mat-form-field appearance="outline">
+        <mat-label>Que fais-tu dans la vie ?</mat-label>
+        <mat-select formControlName="job">
           @for (option of jobOptions; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
-        </select>
-      </label>
+        </mat-select>
+      </mat-form-field>
 
-      <label>
-        Tu utilises TaskFlow pour…
-        <select formControlName="mainUse">
+      <mat-form-field appearance="outline">
+        <mat-label>TaskFlow, c'est pour…</mat-label>
+        <mat-select formControlName="mainUse">
           @for (option of mainUseOptions; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
-        </select>
-      </label>
+        </mat-select>
+      </mat-form-field>
 
       @if (error()) {
-        <p class="error">{{ error() }}</p>
+        <p class="message erreur" role="alert">{{ error() }}</p>
       }
       @if (saved()) {
-        <p class="success">Profil enregistré ✓</p>
+        <p class="message succes" role="status">Profil enregistré</p>
       }
 
-      <button type="submit" [disabled]="loading()">Enregistrer</button>
+      <button matButton="filled" type="submit" [disabled]="loading()">Enregistrer</button>
     </form>
   } @else {
-    <p class="empty">Chargement…</p>
+    <p class="loading">Chargement…</p>
   }
-</div>
+</main>

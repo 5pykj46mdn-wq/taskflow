@@ -1,0 +1,22 @@
+<mat-toolbar class="topbar">
+  <a class="brand" routerLink="/projects">
+    <mat-icon>task_alt</mat-icon>
+    TaskFlow
+  </a>
+
+  <button matButton [matMenuTriggerFor]="menu">
+    <mat-icon>account_circle</mat-icon>
+    {{ profile()?.firstName || 'Mon compte' }}
+  </button>
+
+  <mat-menu #menu="matMenu" xPosition="before">
+    <a mat-menu-item routerLink="/account">
+      <mat-icon>person</mat-icon>
+      <span>Mon compte</span>
+    </a>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Se déconnecter</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>

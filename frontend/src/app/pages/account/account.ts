@@ -1,12 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { Job, JOB_OPTIONS, MAIN_USE_OPTIONS, MainUse, Profile, ProfileService } from '../../core/profile';
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [
+    ReactiveFormsModule, RouterLink, DatePipe, MatButtonModule,
+    MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule
+  ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })

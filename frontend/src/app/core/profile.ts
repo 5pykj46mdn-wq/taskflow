@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 // Les valeurs exactes des enums Java Job et MainUse
 export type Job = 'STUDENT' | 'DEVELOPER' | 'DESIGNER' | 'PROJECT_MANAGER' | 'TEACHER' | 'MARKETING' | 'OTHER';
@@ -46,11 +46,16 @@ export interface ProfileUpdate {
 export class ProfileService {
   private http = inject(HttpClient);
 
+  // Le profil partagé : la barre du haut se met à jour toute seule
+  readonly current = signal<Profile | null>(null);
+
   me(): Observable<Profile> {
-    return this.http.get<Profile>('/api/me');
+    return this.http.get<Profile>('/api/me')
+      .pipe(tap(profile => this.current.set(profile)));
   }
 
   update(data: ProfileUpdate): Observable<Profile> {
-    return this.http.put<Profile>('/api/me', data);
+    return this.http.put<Profile>('/api/me', data)
+      .pipe(tap(profile => this.current.set(profile)));
   }
 }

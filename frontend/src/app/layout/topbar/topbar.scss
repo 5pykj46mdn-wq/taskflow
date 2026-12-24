@@ -1,0 +1,20 @@
+:host { display: block; position: sticky; top: 0; z-index: 5; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: var(--fond);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texte);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand mat-icon { color: var(--accent); }

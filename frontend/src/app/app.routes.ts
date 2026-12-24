@@ -1,15 +1,21 @@
 import { Routes } from '@angular/router';
-import { Login } from './pages/login/login';
-import { Projects } from './pages/projects/projects';
-import { Board } from './pages/board/board';
-import { Account } from './pages/account/account';
 import { authGuard } from './core/auth.guard';
 
+// loadComponent : chaque page est téléchargée seulement quand on l'ouvre
 export const routes: Routes = [
-  { path: 'login', component: Login },
-  { path: 'projects', component: Projects, canActivate: [authGuard] },
-  { path: 'projects/:id', component: Board, canActivate: [authGuard] },
-  { path: 'account', component: Account, canActivate: [authGuard] },
+  { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) },
+  {
+    path: 'projects', canActivate: [authGuard],
+    loadComponent: () => import('./pages/projects/projects').then(m => m.Projects)
+  },
+  {
+    path: 'projects/:id', canActivate: [authGuard],
+    loadComponent: () => import('./pages/board/board').then(m => m.Board)
+  },
+  {
+    path: 'account', canActivate: [authGuard],
+    loadComponent: () => import('./pages/account/account').then(m => m.Account)
+  },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   { path: '**', redirectTo: 'projects' }
 ];

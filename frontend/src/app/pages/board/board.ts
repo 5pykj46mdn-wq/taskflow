@@ -1,8 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 import { concatMap, finalize, from } from 'rxjs';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 
@@ -31,7 +38,11 @@ interface Project {
 
 @Component({
   selector: 'app-board',
-  imports: [FormsModule, RouterLink, DatePipe, CdkDropListGroup, CdkDropList, CdkDrag],
+  imports: [
+    FormsModule, RouterLink, DatePipe, CdkDropListGroup, CdkDropList, CdkDrag,
+    MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule,
+    MatInputModule, MatProgressBarModule, MatSelectModule
+  ],
   templateUrl: './board.html',
   styleUrl: './board.scss'
 })
@@ -73,6 +84,15 @@ export class Board {
       .subscribe(project => this.project.set(project));
     this.http.get<Task[]>(`/api/projects/${this.projectId}/tasks`)
       .subscribe(list => this.tasks.set(list));
+
+    // Si on arrive du bouton « Créer avec l'IA », on demande tout de suite des idées
+    // (mais pas si on recharge la page ou si on revient en arrière)
+    const navigation = inject(Router).currentNavigation();
+    const goal = navigation?.extras.state?.['goal'];
+    if (typeof goal === 'string' && navigation?.trigger === 'imperative' && navigation.previousNavigation) {
+      this.goal = goal;
+      this.askAi();
+    }
   }
 
   tasksOf(status: Status): Task[] {
