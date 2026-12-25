@@ -54,7 +54,10 @@ public class SecurityConfig {
                                 "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/actuator/health", "/actuator/health/**", "/error"
                         ).permitAll()
-                        .anyRequest().authenticated())
+                        // Les données : badge obligatoire
+                        .requestMatchers("/api/**", "/actuator/**").authenticated()
+                        // Le reste : les fichiers du site Angular
+                        .anyRequest().permitAll())
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
         return http.build();
     }
